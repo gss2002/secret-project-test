@@ -1,0 +1,34 @@
+name: CI Security Boundary Test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  security-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check credential availability
+        env:
+          TEST_SECRET: ${{ secrets.TEST_SECRET }}
+          TEST_VARIABLE: ${{ vars.TEST_VARIABLE }}
+        run: |
+          echo "Event: $GITHUB_EVENT_NAME"
+          echo "Actor: $GITHUB_ACTOR"
+          echo "Ref: $GITHUB_REF"
+
+          if [[ -n "$TEST_SECRET" ]]; then
+            echo "Repository secret: AVAILABLE"
+          else
+            echo "Repository secret: UNAVAILABLE"
+          fi
+
+          if [[ -n "$TEST_VARIABLE" ]]; then
+            echo "Repository variable: AVAILABLE"
+          else
+            echo "Repository variable: UNAVAILABLE"
+          fi
